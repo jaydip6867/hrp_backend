@@ -11,6 +11,9 @@ const { validateDateParams, isDateInRange } = require('../utils/dateUtils');
 const createCrudHandler = (store) => ({
   getAll: async (req, res) => {
     try {
+      if (typeof store.syncWithMongo === 'function') {
+        await store.syncWithMongo();
+      }
       const data = store.find();
       res.json({ success: true, count: data.length, data });
     } catch (e) {

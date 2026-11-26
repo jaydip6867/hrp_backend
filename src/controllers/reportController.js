@@ -9,6 +9,16 @@ const { calculateWorkingHoursSummary, isDateInRange, extractLocalDateStr } = req
 
 exports.getDashboardStats = async (req, res) => {
   try {
+    await Promise.all([
+      StoreEmployee.syncWithMongo(),
+      StoreUser.syncWithMongo(),
+      StoreAttendance.syncWithMongo(),
+      StoreTask.syncWithMongo(),
+      StoreLeaveRequest.syncWithMongo(),
+      StoreWorkUpdate.syncWithMongo(),
+      StoreWorkCount.syncWithMongo()
+    ]);
+
     const role = req.user.role;
     const employeeId = req.user.employeeId;
     const todayStr = new Date().toISOString().split('T')[0];

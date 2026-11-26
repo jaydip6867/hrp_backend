@@ -30,6 +30,7 @@ function getWeekRange(weekStr) {
 
 exports.getEmployees = async (req, res) => {
   try {
+    await StoreEmployee.syncWithMongo();
     const { department, designation, status, search, week, month, dateFrom, dateTo, fromDate, toDate } = req.query;
     let employees = StoreEmployee.find();
 

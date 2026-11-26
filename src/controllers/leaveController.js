@@ -11,6 +11,8 @@ const DEFAULT_POLICIES = [
 
 exports.getLeaveRequests = async (req, res) => {
   try {
+    await StoreLeaveRequest.syncWithMongo();
+    await StoreEmployee.syncWithMongo();
     const { fromDate, toDate, dateFrom, dateTo, status, employeeId } = req.query;
     let leaves = StoreLeaveRequest.find();
 

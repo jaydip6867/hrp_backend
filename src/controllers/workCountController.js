@@ -4,6 +4,8 @@ const { validateDateParams, isDateInRange, extractLocalDateStr } = require('../u
 
 exports.getWorkCounts = async (req, res) => {
   try {
+    await StoreWorkCount.syncWithMongo();
+    await StoreEmployee.syncWithMongo();
     const { fromDate, toDate, dateFrom, dateTo, date, employeeId } = req.query;
     let counts = StoreWorkCount.find();
 

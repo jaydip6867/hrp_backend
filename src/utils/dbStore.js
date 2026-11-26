@@ -57,10 +57,17 @@ class Collection {
         const docs = await col.find({}).toArray();
         this.items = docs;
         this.initialized = true;
+        this.lastSync = Date.now();
+        return docs;
       } catch (err) {
         console.error(`[dbStore] Failed to load collection ${this.mongoName} from MongoDB:`, err.message);
       }
     }
+    return this.items;
+  }
+
+  async syncWithMongo() {
+    return await this.loadFromMongo();
   }
 
   find(query = {}) {

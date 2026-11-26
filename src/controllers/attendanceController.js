@@ -11,6 +11,8 @@ const {
 
 exports.getAttendance = async (req, res) => {
   try {
+    await StoreAttendance.syncWithMongo();
+    await StoreEmployee.syncWithMongo();
     const { date, employeeId, department, fromDate, toDate, dateFrom, dateTo } = req.query;
     let list = StoreAttendance.find();
 

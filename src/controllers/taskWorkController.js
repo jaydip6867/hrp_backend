@@ -7,6 +7,8 @@ const { validateDateParams, isDateInRange, extractLocalDateStr } = require('../u
 // Tasks
 exports.getTasks = async (req, res) => {
   try {
+    await StoreTask.syncWithMongo();
+    await StoreEmployee.syncWithMongo();
     const { status, priority, date, search, category, employeeId, fromDate, toDate, dateFrom, dateTo } = req.query;
     let tasks = StoreTask.find();
 
@@ -196,6 +198,8 @@ exports.updateTask = async (req, res) => {
 // Work Updates
 exports.getWorkUpdates = async (req, res) => {
   try {
+    await StoreWorkUpdate.syncWithMongo();
+    await StoreEmployee.syncWithMongo();
     const { fromDate, toDate, dateFrom, dateTo, date } = req.query;
     let updates = StoreWorkUpdate.find();
 
@@ -340,6 +344,8 @@ exports.reviewWorkUpdate = async (req, res) => {
 // Schedules
 exports.getSchedules = async (req, res) => {
   try {
+    await StoreSchedule.syncWithMongo();
+    await StoreEmployee.syncWithMongo();
     const { fromDate, toDate, dateFrom, dateTo, date } = req.query;
     let schedules = StoreSchedule.find();
 
