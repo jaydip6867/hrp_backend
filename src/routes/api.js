@@ -95,6 +95,8 @@ router.put('/tasks/:id', authenticate, taskCtrl.updateTask);
 // ==========================================
 router.get('/work-updates', authenticate, taskCtrl.getWorkUpdates);
 router.post('/work-updates', authenticate, taskCtrl.submitWorkUpdate);
+router.put('/work-updates/:id', authenticate, taskCtrl.updateWorkUpdate);
+router.delete('/work-updates/:id', authenticate, taskCtrl.deleteWorkUpdate);
 router.put('/work-updates/:id/review', authenticate, authorize('Admin'), taskCtrl.reviewWorkUpdate);
 
 // ==========================================

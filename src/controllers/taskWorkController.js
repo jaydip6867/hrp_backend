@@ -341,6 +341,89 @@ exports.reviewWorkUpdate = async (req, res) => {
   }
 };
 
+exports.updateWorkUpdate = async (req, res) => {
+  try {
+    await StoreWorkUpdate.syncWithMongo();
+    const { id } = req.params;
+    const workUpdate = StoreWorkUpdate.findById(id);
+    if (!workUpdate) {
+      return res.status(404).json({ success: false, message: 'Work update not found' });
+    }
+
+    if (req.user.role === 'Employee' && workUpdate.employee !== req.user.employeeId) {
+      return res.status(403).json({ success: false, message: 'You are not authorized to update this work update' });
+    }
+
+    const {
+      date,
+      workTitle,
+      workDescription,
+      timeSpent,
+      relatedTask,
+      taskTitle
+    } = req.body;
+
+    if (!workTitle || !workTitle.trim()) {
+      return res.status(400).json({ success: false, message: 'Work Title is required' });
+    }
+    if (!workDescription || !workDescription.trim()) {
+      return res.status(400).json({ success: false, message: 'Work Description is required' });
+    }
+
+    const updated = StoreWorkUpdate.findByIdAndUpdate(id, {
+      date: date || workUpdate.date,
+      workTitle: workTitle.trim(),
+      workDescription: workDescription.trim(),
+      timeSpent: Number(timeSpent) || workUpdate.timeSpent || 0,
+      relatedTask: relatedTask || null,
+      taskTitle: taskTitle !== undefined ? taskTitle : workUpdate.taskTitle
+    });
+
+    StoreAuditLog.create({
+      action: 'WORK_UPDATE_MODIFIED',
+      performedBy: req.user.username || req.user.email,
+      role: req.user.role,
+      module: 'Daily Work Update',
+      details: `Work update "${workTitle.trim()}" (ID: ${id}) updated`,
+      ipAddress: req.ip || '127.0.0.1'
+    });
+
+    res.json({ success: true, message: 'Work update updated successfully', data: updated });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.deleteWorkUpdate = async (req, res) => {
+  try {
+    await StoreWorkUpdate.syncWithMongo();
+    const { id } = req.params;
+    const workUpdate = StoreWorkUpdate.findById(id);
+    if (!workUpdate) {
+      return res.status(404).json({ success: false, message: 'Work update not found' });
+    }
+
+    if (req.user.role === 'Employee' && workUpdate.employee !== req.user.employeeId) {
+      return res.status(403).json({ success: false, message: 'You are not authorized to delete this work update' });
+    }
+
+    StoreWorkUpdate.findByIdAndDelete(id);
+
+    StoreAuditLog.create({
+      action: 'WORK_UPDATE_DELETED',
+      performedBy: req.user.username || req.user.email,
+      role: req.user.role,
+      module: 'Daily Work Update',
+      details: `Work update "${workUpdate.workTitle}" (ID: ${id}) deleted`,
+      ipAddress: req.ip || '127.0.0.1'
+    });
+
+    res.json({ success: true, message: 'Work update deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 // Schedules
 exports.getSchedules = async (req, res) => {
   try {
