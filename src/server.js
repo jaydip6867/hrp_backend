@@ -9,7 +9,7 @@ const startServer = async () => {
   await connectDB();
   await seedDatabase();
 
-  app.listen(PORT, () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`====================================================`);
     console.log(` EMS Enterprise Server active on http://localhost:${PORT}`);
     console.log(` Mode: ${process.env.NODE_ENV || 'development'}`);

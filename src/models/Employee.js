@@ -34,9 +34,7 @@ const EmployeeSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, { timestamps: true });
 
-EmployeeSchema.index({ employeeCode: 1 }, { unique: true });
-EmployeeSchema.index({ username: 1 }, { unique: true });
-EmployeeSchema.index({ email: 1 }, { unique: true });
+
 EmployeeSchema.index({ department: 1 });
 
 module.exports = {

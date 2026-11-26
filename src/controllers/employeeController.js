@@ -1,7 +1,7 @@
 const { StoreEmployee } = require('../models/Employee');
 const { StoreUser } = require('../models/User');
 const { StoreAuditLog } = require('../models/Others');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const { validateDateParams, isDateInRange, extractLocalDateStr } = require('../utils/dateUtils');
 
 function getWeekRange(weekStr) {

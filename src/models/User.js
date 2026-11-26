@@ -11,8 +11,6 @@ const UserSchema = new mongoose.Schema({
   lastLogin: { type: Date }
 }, { timestamps: true });
 
-UserSchema.index({ username: 1 }, { unique: true });
-UserSchema.index({ email: 1 }, { unique: true });
 
 module.exports = {
   MongoUser: mongoose.model('User', UserSchema),

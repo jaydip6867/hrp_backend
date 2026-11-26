@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const { StoreUser } = require('../models/User');
 const { StoreEmployee } = require('../models/Employee');
 const { StoreDepartment, StoreDesignation, StoreShift } = require('../models/Organization');
