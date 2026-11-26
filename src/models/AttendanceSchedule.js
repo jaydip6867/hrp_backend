@@ -20,6 +20,14 @@ const AttendanceSchema = new mongoose.Schema({
   isManualCorrection: { type: Boolean, default: false },
   correctionReason: { type: String },
   correctedBy: { type: String },
+  checkInLocation: {
+    latitude: { type: Number },
+    longitude: { type: Number }
+  },
+  checkOutLocation: {
+    latitude: { type: Number },
+    longitude: { type: Number }
+  },
   breaks: [{
     startTime: { type: Date },
     endTime: { type: Date },

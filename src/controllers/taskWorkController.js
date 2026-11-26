@@ -382,10 +382,10 @@ exports.createSchedule = async (req, res) => {
   try {
     const { title, description, date, startTime, endTime, priority = 'Medium', status = 'Planned', reminder = false } = req.body;
 
-    if (!title || !date || !startTime || !endTime) {
+    if (!title || !description || !description.trim() || !date || !startTime || !endTime) {
       return res.status(400).json({
         success: false,
-        message: 'Title, Date, Start Time, and End Time are required fields'
+        message: 'Title, Description, Date, Start Time, and End Time are required fields'
       });
     }
 
@@ -413,8 +413,8 @@ exports.createSchedule = async (req, res) => {
     }
 
     const schedule = StoreSchedule.create({
-      title,
-      description: description || '',
+      title: title.trim(),
+      description: description.trim(),
       employee: targetEmployeeId,
       employeeName,
       department: req.body.department || 'General',
@@ -444,5 +444,91 @@ exports.createSchedule = async (req, res) => {
   } catch (err) {
     console.error('Schedule creation error:', err);
     res.status(500).json({ success: false, message: err.message || 'Failed to publish schedule' });
+  }
+};
+
+exports.updateSchedule = async (req, res) => {
+  try {
+    await StoreSchedule.syncWithMongo();
+    const { id } = req.params;
+    const schedule = StoreSchedule.findById(id);
+    if (!schedule) {
+      return res.status(404).json({ success: false, message: 'Schedule not found' });
+    }
+
+    if (req.user.role === 'Employee' && schedule.employee !== req.user.employeeId) {
+      return res.status(403).json({ success: false, message: 'You are not authorized to update this schedule' });
+    }
+
+    const { title, description, date, startTime, endTime, priority, status, reminder } = req.body;
+    if (!title || !description || !description.trim() || !date || !startTime || !endTime) {
+      return res.status(400).json({
+        success: false,
+        message: 'Title, Description, Date, Start Time, and End Time are required fields'
+      });
+    }
+
+    const updated = StoreSchedule.findByIdAndUpdate(id, {
+      title: title.trim(),
+      description: description.trim(),
+      date,
+      startTime,
+      endTime,
+      priority: priority || schedule.priority,
+      status: status || schedule.status,
+      reminder: reminder !== undefined ? !!reminder : schedule.reminder
+    });
+
+    StoreAuditLog.create({
+      action: 'SCHEDULE_UPDATED',
+      performedBy: req.user.username || req.user.email,
+      role: req.user.role,
+      module: 'Schedule Management',
+      details: `Schedule "${title.trim()}" (ID: ${id}) updated`,
+      ipAddress: req.ip || '127.0.0.1'
+    });
+
+    res.json({
+      success: true,
+      message: 'Schedule updated successfully',
+      data: updated
+    });
+  } catch (err) {
+    console.error('Schedule update error:', err);
+    res.status(500).json({ success: false, message: err.message || 'Failed to update schedule' });
+  }
+};
+
+exports.deleteSchedule = async (req, res) => {
+  try {
+    await StoreSchedule.syncWithMongo();
+    const { id } = req.params;
+    const schedule = StoreSchedule.findById(id);
+    if (!schedule) {
+      return res.status(404).json({ success: false, message: 'Schedule not found' });
+    }
+
+    if (req.user.role === 'Employee' && schedule.employee !== req.user.employeeId) {
+      return res.status(403).json({ success: false, message: 'You are not authorized to delete this schedule' });
+    }
+
+    StoreSchedule.findByIdAndDelete(id);
+
+    StoreAuditLog.create({
+      action: 'SCHEDULE_DELETED',
+      performedBy: req.user.username || req.user.email,
+      role: req.user.role,
+      module: 'Schedule Management',
+      details: `Schedule "${schedule.title}" (ID: ${id}) deleted`,
+      ipAddress: req.ip || '127.0.0.1'
+    });
+
+    res.json({
+      success: true,
+      message: 'Schedule deleted successfully'
+    });
+  } catch (err) {
+    console.error('Schedule deletion error:', err);
+    res.status(500).json({ success: false, message: err.message || 'Failed to delete schedule' });
   }
 };

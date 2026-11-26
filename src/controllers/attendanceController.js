@@ -101,6 +101,7 @@ exports.checkIn = async (req, res) => {
     const isLate = hours > 9 || (hours === 9 && minutes > 15);
 
     const employee = StoreEmployee.findById(employeeId);
+    const { location } = req.body;
 
     const record = StoreAttendance.create({
       employee: employeeId,
@@ -111,7 +112,8 @@ exports.checkIn = async (req, res) => {
       checkOut: null,
       status: isLate ? 'Late Arrival' : 'Present',
       workingHours: 0,
-      isLate
+      isLate,
+      checkInLocation: location || null
     });
 
     StoreAuditLog.create({
@@ -153,12 +155,14 @@ exports.checkOut = async (req, res) => {
     const workingHours = parseFloat((diffMs / (1000 * 60 * 60)).toFixed(2));
 
     const isEarlyDeparture = workingHours < 8.0;
+    const { location } = req.body;
 
     const record = StoreAttendance.findByIdAndUpdate(activeSession._id, {
       checkOut: now.toISOString(),
       workingHours,
       isEarlyDeparture,
-      status: workingHours < 4.5 ? 'Half Day' : (activeSession.isLate ? 'Late Arrival' : 'Present')
+      status: workingHours < 4.5 ? 'Half Day' : (activeSession.isLate ? 'Late Arrival' : 'Present'),
+      checkOutLocation: location || null
     });
 
     StoreAuditLog.create({

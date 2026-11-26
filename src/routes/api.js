@@ -80,6 +80,8 @@ router.post('/attendance/correct', authenticate, authorize('Admin'), attCtrl.cor
 // ==========================================
 router.get('/schedules', authenticate, taskCtrl.getSchedules);
 router.post('/schedules', authenticate, taskCtrl.createSchedule);
+router.put('/schedules/:id', authenticate, taskCtrl.updateSchedule);
+router.delete('/schedules/:id', authenticate, taskCtrl.deleteSchedule);
 
 // ==========================================
 // 6. TASKS & SPRINTS
