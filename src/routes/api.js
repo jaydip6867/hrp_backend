@@ -73,6 +73,8 @@ router.post('/shifts', authenticate, authorize('Admin'), shiftCtrl.create);
 router.get('/attendance', authenticate, attCtrl.getAttendance);
 router.post('/attendance/check-in', authenticate, attCtrl.checkIn);
 router.post('/attendance/check-out', authenticate, attCtrl.checkOut);
+router.put('/attendance/:id', authenticate, authorize('Admin'), attCtrl.updateAttendance);
+router.delete('/attendance/:id', authenticate, authorize('Admin'), attCtrl.deleteAttendance);
 router.post('/attendance/correct', authenticate, authorize('Admin'), attCtrl.correctAttendance);
 
 // ==========================================

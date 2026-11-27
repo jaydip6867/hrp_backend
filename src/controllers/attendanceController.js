@@ -209,3 +209,75 @@ exports.correctAttendance = async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 };
+
+exports.updateAttendance = async (req, res) => {
+  try {
+    await StoreAttendance.syncWithMongo();
+    const { id } = req.params;
+    const record = StoreAttendance.findById(id);
+    if (!record) {
+      return res.status(404).json({ success: false, message: 'Attendance record not found' });
+    }
+
+    const { date, checkIn, checkOut, status, workingHours, reason } = req.body;
+    let computedHours = record.workingHours;
+    if (checkIn && checkOut) {
+      const diffMs = new Date(checkOut) - new Date(checkIn);
+      if (!isNaN(diffMs) && diffMs > 0) {
+        computedHours = parseFloat((diffMs / (1000 * 60 * 60)).toFixed(2));
+      }
+    } else if (workingHours !== undefined) {
+      computedHours = Number(workingHours) || 0;
+    }
+
+    const updated = StoreAttendance.findByIdAndUpdate(id, {
+      date: date || record.date,
+      checkIn: checkIn !== undefined ? checkIn : record.checkIn,
+      checkOut: checkOut !== undefined ? checkOut : record.checkOut,
+      status: status || record.status,
+      workingHours: computedHours,
+      isManualCorrection: true,
+      correctionReason: reason || 'Admin updated session details',
+      correctedBy: req.user.username || req.user.email
+    });
+
+    StoreAuditLog.create({
+      action: 'ATTENDANCE_EDITED',
+      performedBy: req.user.username || req.user.email,
+      role: req.user.role,
+      module: 'Attendance',
+      details: `Admin edited attendance session for ${record.employeeName || 'Employee'} (ID: ${id}) on ${date || record.date}`,
+      ipAddress: req.ip || '127.0.0.1'
+    });
+
+    res.json({ success: true, message: 'Attendance session updated successfully', data: updated });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.deleteAttendance = async (req, res) => {
+  try {
+    await StoreAttendance.syncWithMongo();
+    const { id } = req.params;
+    const record = StoreAttendance.findById(id);
+    if (!record) {
+      return res.status(404).json({ success: false, message: 'Attendance record not found' });
+    }
+
+    StoreAttendance.findByIdAndDelete(id);
+
+    StoreAuditLog.create({
+      action: 'ATTENDANCE_DELETED',
+      performedBy: req.user.username || req.user.email,
+      role: req.user.role,
+      module: 'Attendance',
+      details: `Admin deleted attendance session for ${record.employeeName || 'Employee'} (ID: ${id}) on ${record.date}`,
+      ipAddress: req.ip || '127.0.0.1'
+    });
+
+    res.json({ success: true, message: 'Attendance session deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};

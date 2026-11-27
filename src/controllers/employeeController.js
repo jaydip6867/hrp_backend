@@ -263,31 +263,35 @@ exports.toggleEmployeeStatus = async (req, res) => {
   }
 };
 
-// DELETE /api/v1/employees/:id (Safe Soft Delete preserving referential integrity and history)
+// DELETE /api/v1/employees/:id (Permanently delete employee and user account)
 exports.deleteEmployee = async (req, res) => {
   try {
+    await StoreEmployee.syncWithMongo();
+    await StoreUser.syncWithMongo();
+
     const employee = StoreEmployee.findById(req.params.id);
     if (!employee) {
       return res.status(404).json({ success: false, message: 'Employee not found' });
     }
 
-    // Safe deletion preserves historical records by setting status to Terminated & deactivating user
-    StoreEmployee.findByIdAndUpdate(req.params.id, { employeeStatus: 'Terminated' });
+    // Permanently remove employee from database
+    StoreEmployee.findByIdAndDelete(req.params.id);
 
-    const user = StoreUser.findOne({ employeeId: employee._id }) || StoreUser.findOne({ email: employee.email });
+    // Permanently remove associated user login account
+    const user = StoreUser.findOne({ employeeId: req.params.id }) || StoreUser.findOne({ email: employee.email });
     if (user) {
-      StoreUser.findByIdAndUpdate(user._id, { isActive: false });
+      StoreUser.findByIdAndDelete(user._id);
     }
 
     StoreAuditLog.create({
-      action: 'SAFE_DELETE_EMPLOYEE',
+      action: 'DELETE_EMPLOYEE',
       performedBy: req.user.username || req.user.email,
       role: 'Admin',
       module: 'Employee Management',
-      details: `Admin performed safe deletion on ${employee.employeeCode}; historical records preserved.`
+      details: `Admin permanently deleted employee ${employee.employeeCode} (${employee.firstName} ${employee.lastName}) and associated credentials.`
     });
 
-    res.json({ success: true, message: 'Employee record safely removed and deactivated. Historical data preserved.' });
+    res.json({ success: true, message: 'Employee permanently deleted from database' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

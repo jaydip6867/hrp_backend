@@ -42,6 +42,7 @@ exports.getDashboardStats = async (req, res) => {
 
       const presentToday = attendance.filter(a => a.status === 'Present' || a.status === 'Late Arrival' || a.status === 'Half Day').length;
       const absentToday = Math.max(0, activeEmployees - presentToday);
+      const todayNotCheckout = attendance.filter(a => a.checkIn && !a.checkOut).length;
       const employeesOnLeave = leaves.filter(l => l.status === 'Approved' && l.startDate <= todayStr && l.endDate >= todayStr).length;
       const lateArrivals = attendance.filter(a => a.isLate).length;
       const pendingLeaveRequests = leaves.filter(l => l.status === 'Pending').length;
@@ -90,6 +91,7 @@ exports.getDashboardStats = async (req, res) => {
           inactiveEmployees,
           presentToday,
           absentToday,
+          todayNotCheckout,
           employeesOnLeave,
           lateArrivals,
           pendingLeaveRequests,
